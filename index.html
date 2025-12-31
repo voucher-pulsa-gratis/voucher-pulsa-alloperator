@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klaim Voucher</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  padding: 30px;
+}
+.box {
+  max-width: 420px;
+  background: white;
+  padding: 25px;
+  margin: auto;
+  border-radius: 10px;
+}
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+}
+button {
+  background: #22c55e;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:disabled {
+  background: gray;
+}
+small {
+  color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Klaim Voucher Pulsa All Operator</h2>
+
+  <input type="email" id="email" placeholder="Alamat Email" required>
+
+  <input type="tel" id="phone" placeholder="Nomor Telepon / WhatsApp" required>
+
+  <select id="gender" required>
+    <option value="">Pilih Gender</option>
+    <option value="Pria">Pria</option>
+    <option value="Wanita">Wanita</option>
+  </select>
+
+  <label>
+    <input type="checkbox" id="izin">
+    Saya setuju data digunakan untuk keperluan klaim
+  </label>
+
+  <br><br>
+
+  <button id="btn" onclick="kirimData()" disabled>
+    Klaim Voucher
+  </button>
+
+  <p id="status"></p>
+</div>
+
+<script>
+const btn = document.getElementById("btn");
+document.getElementById("izin").addEventListener("change", e => {
+  btn.disabled = !e.target.checked;
+});
+
+async function kirimData() {
+  const email = document.getElementById("email").value;
+  const phone = document.getElementById("phone").value;
+  const gender = document.getElementById("gender").value;
+
+  if (!email || !phone || !gender) {
+    alert("Harap lengkapi semua data.");
+    return;
+  }
+
+  document.getElementById("status").innerText = "Mengirim data...";
+
+  const ua = navigator.userAgent;
+
+  let device = "Desktop";
+  if (/Android/i.test(ua)) device = "Android";
+  if (/iPhone|iPad/i.test(ua)) device = "iPhone";
+
+  let os = "Unknown";
+  if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad/i.test(ua)) os = "iOS";
+  else if (/Mac/i.test(ua)) os = "MacOS";
+
+  let browser = "Unknown";
+  if (/Chrome/i.test(ua)) browser = "Chrome";
+  else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browser = "Safari";
+  else if (/Firefox/i.test(ua)) browser = "Firefox";
+
+  const ipInfo = await fetch("https://ipapi.co/json/").then(r => r.json());
+
+  const payload = {
+    email,
+    phone,
+    gender,
+    ip: ipInfo.ip || "",
+    city: ipInfo.city || "",
+    country: ipInfo.country_name || "",
+    device,
+    os,
+    browser,
+    language: navigator.language,
+    referrer: document.referrer,
+    userAgent: ua
+  };
+
+  await fetch("https://script.google.com/macros/s/AKfycbweSginnr_t23Xqp-tpF5sHuq_rpGOrajTTVTaeni-tGQLN6hhfD278A14ruuvodZ9L/exec", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+
+  document.getElementById("status").innerHTML =
+    "✅ Klaim berhasil! Data telah disimpan.";
+}
+</script>
+
+</body>
+</html>
